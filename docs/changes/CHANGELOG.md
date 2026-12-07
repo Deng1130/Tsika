@@ -6,6 +6,25 @@ All notable changes, database migrations, architectural decisions, and phase com
 
 ---
 
+## [Phase 05] — Real-Time Messaging, Replies & Emoji Reactions (2026-12-07)
+
+### Added
+- **Database Migration (`supabase/migrations/20261207140000_messages_and_reactions.sql`)**:
+  - Created `public.messages` (`id`, `conversation_id`, `sender_id`, `reply_to_message_id`, `content`, `message_type`, `media_path`, `media_mime_type`, `media_size_bytes`, `created_at`, `updated_at`, `deleted_at`) with content/media check constraint, 15 MiB size limit check, and `messages_conv_created_idx` keyset pagination index.
+  - Created `public.message_reactions` (`id`, `message_id`, `user_id`, `emoji`, `created_at`) with `UNIQUE (message_id, user_id, emoji)` and `ALTER TABLE public.message_reactions REPLICA IDENTITY FULL`.
+  - Added `validate_message_reply_same_conversation()`, `bump_conversation_last_message_at()` (`SECURITY DEFINER`), `messages_set_updated_at`, and extended `protect_immutable_columns()` to guard `messages.conversation_id`, `messages.sender_id`, and `messages.created_at`.
+  - Enabled RLS policies and grants for `messages` and `message_reactions`, and added both tables to `supabase_realtime`.
+- **Validations, Types, Service & Hook**:
+  - `src/lib/validations/message.schema.ts`, updated `src/types/database.ts` and `src/types/chat.ts`.
+  - `src/services/message.service.ts` (`fetchMessagesPage`, `fetchMessagesSince`, `fetchMessageById`, `sendMessage`, `softDeleteMessage`, `toggleReaction`).
+  - `src/hooks/useRealtimeMessages.ts` (optimistic sends, ID deduplication, keyset pagination, Realtime `messages`/`message_reactions` sync, and visibility/reconnect catch-up).
+- **Modular Chat UI Components**:
+  - `src/components/ui/popover.tsx`.
+  - `src/components/chat/MessageList.tsx`, `src/components/chat/MessageBubble.tsx`, `src/components/chat/ReplyPreview.tsx`, `src/components/chat/ReactionBar.tsx`, `src/components/chat/ReactionPicker.tsx`, `src/components/chat/MessageComposer.tsx`.
+  - Wired `src/components/chat/ConversationView.tsx` with live messaging, replies, reactions, and read-marker updates.
+
+---
+
 ## [Phase 04] — Conversation Management & Database Foundation (2026-12-07)
 
 ### Added

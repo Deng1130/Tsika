@@ -44,3 +44,55 @@ export interface ConversationDetails {
   my_role: ConversationRole;
   members: ConversationMemberWithProfile[];
 }
+
+export type MessageRow = Database["public"]["Tables"]["messages"]["Row"];
+export type MessageReactionRow =
+  Database["public"]["Tables"]["message_reactions"]["Row"];
+export type MessageType = MessageRow["message_type"];
+
+export interface MessageReplySnippet {
+  id: string;
+  sender_id: string | null;
+  content: string | null;
+  message_type: MessageType;
+  deleted_at: string | null;
+  sender: PublicProfile | null;
+}
+
+export interface MessageReactionItem {
+  id: string;
+  message_id: string;
+  user_id: string;
+  emoji: string;
+  created_at: string;
+  user: PublicProfile | null;
+}
+
+export interface MessageReactionGroup {
+  emoji: string;
+  count: number;
+  userHasReacted: boolean;
+  reactors: {
+    userId: string;
+    username: string | null;
+    displayName: string | null;
+  }[];
+}
+
+export interface MessageWithRelations extends MessageRow {
+  sender: PublicProfile | null;
+  reply_to: MessageReplySnippet | null;
+  reactions: MessageReactionItem[];
+  optimisticStatus?: "sending" | "failed";
+}
+
+export interface MessageCursor {
+  createdAt: string;
+  id: string;
+}
+
+export interface MessagesPage {
+  messages: MessageWithRelations[];
+  hasMore: boolean;
+  nextCursor: MessageCursor | null;
+}

@@ -37,6 +37,7 @@ Pages remain thin: they verify auth/params (Server Component) or compose feature
 | | `ConversationView.tsx` | Active conversation wrapper managing header, realtime metadata sync, read marking, and settings sheet. |
 | | `MessageList.tsx` | Keyset "Load older" trigger, grouped message bubbles, auto-scroll on new bottom messages. |
 | | `MessageBubble.tsx` | Sender label (in groups), quoted reply preview, text/media content, timestamp, hover action bar (Reply, React, Soft-Delete). |
+| | `ReplyPreview.tsx` | Quoted parent message snippet with deleted-message fallback and jump-to-parent scroll. |
 | | `ReactionBar.tsx` & `ReactionPicker.tsx` | Grouped reaction pills with counts/reactor tooltips & quick emoji picker. |
 | | `MessageComposer.tsx` | Reply preview banner, media attachment preview trigger, auto-growing textarea, Enter-to-send. |
 | **`media/`** | `MediaPickerButton.tsx` | File input validating `<= 15 MB` and allowed image/video MIME types. |

@@ -2,16 +2,17 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Lock, MessageSquareText, Users } from "lucide-react";
 import { ChatHeader } from "@/components/chat/ChatHeader";
+import { MessageComposer } from "@/components/chat/MessageComposer";
+import { MessageList } from "@/components/chat/MessageList";
 import { ConversationSettingsSheet } from "@/components/settings/ConversationSettingsSheet";
-import { Button } from "@/components/ui/button";
+import { useRealtimeMessages } from "@/hooks/useRealtimeMessages";
 import { createClient } from "@/lib/supabase/client";
 import {
   getConversationDetails,
   markConversationRead,
 } from "@/services/conversation.service";
-import type { ConversationDetails } from "@/types/chat";
+import type { ConversationDetails, MessageWithRelations } from "@/types/chat";
 
 interface ConversationViewProps {
   initialConversation: ConversationDetails;
@@ -28,11 +29,30 @@ export function ConversationView({
   const [conversation, setConversation] =
     useState<ConversationDetails>(initialConversation);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [replyingTo, setReplyingTo] = useState<MessageWithRelations | null>(null);
 
   if (initialConversation !== prevInitial) {
     setPrevInitial(initialConversation);
     setConversation(initialConversation);
+    setReplyingTo(null);
   }
+
+  const {
+    messages,
+    loadingInitial,
+    loadingOlder,
+    hasMore,
+    error,
+    loadOlderMessages,
+    sendMessage,
+    dismissFailedMessage,
+    softDeleteMessage,
+    toggleReaction,
+  } = useRealtimeMessages({
+    conversationId: conversation.id,
+    currentUserId,
+    members: conversation.members,
+  });
 
   const refreshDetails = useCallback(async () => {
     const supabase = createClient();
@@ -90,6 +110,16 @@ export function ConversationView({
 
   const isGroup = conversation.type === "group";
 
+  // Keep last_read_at current as new messages arrive while viewing this thread
+  const lastMessageId = messages[messages.length - 1]?.id;
+  useEffect(() => {
+    if (!lastMessageId || lastMessageId.startsWith("temp-")) return;
+    const supabase = createClient();
+    void markConversationRead(supabase, conversation.id).catch(() => {
+      // Non-critical read marker failure
+    });
+  }, [conversation.id, lastMessageId]);
+
   return (
     <div className="flex h-full min-h-0 flex-col bg-card">
       <ChatHeader
@@ -98,50 +128,28 @@ export function ConversationView({
         onOpenSettings={() => setSettingsOpen(true)}
       />
 
-      {/* Phase 04 Thread Shell (Messages arrive in Phase 05) */}
-      <div className="flex flex-1 flex-col items-center justify-center px-6 py-10 text-center">
-        <div className="max-w-md space-y-4">
-          <div className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-primary/10 text-primary">
-            {isGroup ? (
-              <Users className="size-7" />
-            ) : (
-              <MessageSquareText className="size-7" />
-            )}
-          </div>
+      <MessageList
+        messages={messages}
+        currentUserId={currentUserId}
+        isGroup={isGroup}
+        loadingInitial={loadingInitial}
+        loadingOlder={loadingOlder}
+        hasMore={hasMore}
+        error={error}
+        onLoadOlder={loadOlderMessages}
+        onReply={setReplyingTo}
+        onToggleReaction={(messageId, emoji) =>
+          void toggleReaction(messageId, emoji)
+        }
+        onSoftDelete={(messageId) => void softDeleteMessage(messageId)}
+        onDismissFailed={dismissFailedMessage}
+      />
 
-          <div className="space-y-1.5">
-            <h3 className="text-lg font-semibold">
-              {isGroup
-                ? `${conversation.name} is ready`
-                : "Conversation ready"}
-            </h3>
-            <p className="text-sm text-muted-foreground">
-              This conversation is secured by PostgreSQL Row Level Security.
-              Real-time messaging, replies, and emoji reactions will be wired up
-              in Phase 05.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-3 py-1 text-xs text-muted-foreground">
-              <Lock className="size-3.5 text-emerald-600 dark:text-emerald-400" />
-              {conversation.members.length}{" "}
-              {conversation.members.length === 1 ? "member" : "members"}
-            </span>
-            {isGroup && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setSettingsOpen(true)}
-              >
-                <Users className="size-4" />
-                Manage Group ({conversation.members.length})
-              </Button>
-            )}
-          </div>
-        </div>
-      </div>
+      <MessageComposer
+        replyingTo={replyingTo}
+        onCancelReply={() => setReplyingTo(null)}
+        onSend={sendMessage}
+      />
 
       <ConversationSettingsSheet
         open={settingsOpen}
