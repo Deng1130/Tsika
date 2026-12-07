@@ -1,0 +1,64 @@
+# Changelog
+
+All notable changes, database migrations, architectural decisions, and phase completions for **Tsika** are recorded in this file.
+
+> **Rule**: Never mark unimplemented features as completed. Only record changes actually created and verified in the repository.
+
+---
+
+## [Phase 02] — Project Initialization and Infrastructure Setup (2026-12-07)
+
+### Added
+- **Next.js App Router + TypeScript + Tailwind CSS v4 Baseline**:
+  - `package.json`, `package-lock.json`, `tsconfig.json`, `next.config.ts`, `eslint.config.mjs`, `components.json`, `.gitignore` (`!.env.example` and `/supabase/.temp` added).
+  - Installed approved packages: `@supabase/supabase-js`, `@supabase/ssr`, `next-themes`, `zod`, `lucide-react`.
+  - Added `typecheck` (`tsc --noEmit`), `lint`, and `build` scripts in `package.json`.
+- **shadcn/ui Foundational Primitives (`src/components/ui/`)**:
+  - Initialized `shadcn/ui` (`radix-nova`) and added `button.tsx`, `input.tsx`, `card.tsx`, `label.tsx`, `sonner.tsx`, `avatar.tsx`, `skeleton.tsx`, plus `src/lib/utils.ts`.
+- **Environment Validation & Supabase SSR Helpers**:
+  - `.env.example` and `src/lib/env.ts` (Zod validation strictly for `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `NEXT_PUBLIC_SITE_URL`, plus `hasSupabaseEnv()` check).
+  - `src/lib/supabase/client.ts` (`createBrowserClient`), `src/lib/supabase/server.ts` (`createServerClient` with async `cookies()`), `src/lib/supabase/middleware.ts` (`updateSession`), and `src/middleware.ts`.
+- **Tsika Brand Shell & Theme System**:
+  - `src/components/brand/TsikaLogo.tsx`, `src/components/brand/ThemeProvider.tsx`, `src/components/brand/ThemeModeToggle.tsx`.
+  - `src/app/globals.css` (Light/Dark CSS variables, `color-scheme`, Tailwind v4 `@theme inline` font mappings) and `src/app/layout.tsx` (`Plus Jakarta Sans`, `Geist Mono`, `suppressHydrationWarning`, `ThemeProvider`, `Toaster`).
+  - `src/app/page.tsx` (clean Phase 02 infrastructure status landing page).
+- **Supabase CLI Initialization**:
+  - `supabase/config.jsonc` created via `npx supabase init`.
+
+### Updated
+- `docs/system-blueprint/02-system-architecture.md` and `docs/system-blueprint/09-routes-and-components.md` to match `supabase/config.jsonc`, Tailwind v4 CSS variables, and `ThemeProvider.tsx`.
+
+### Verified
+- `npm run typecheck` passed with 0 errors.
+- `npm run lint` passed with 0 errors.
+- `npm run build` (`next build` with Turbopack) exited with code 0 without requiring `.env.local` secrets.
+- `npm run start` booted on `http://localhost:3000`; browser visual verification via Chrome DevTools could not run because Chrome remote debugging (`DevToolsActivePort`) was not enabled on the machine.
+
+---
+
+## [Phase 01] — Project Analysis, Architecture & Documentation (2026-12-07)
+
+### Added
+- **Project Guardrails & Workflow Skill**:
+  - `GEMINI.md` — permanent Antigravity rules enforcing documentation-first navigation, modular boundaries, SQL migration discipline, and secret safety.
+  - `.agents/skills/messaging-project-guide/SKILL.md` — 8-step reusable workflow skill for economical file inspection, safe implementation, testing, and doc synchronization.
+- **Centralized System Blueprint (`docs/system-blueprint/`)**:
+  - `README.md` — routing index and high-level system map.
+  - `01-project-overview.md` — product scope, 11 core capabilities, explicit V1 non-goals, beginner glossary.
+  - `02-system-architecture.md` — Next.js App Router + Supabase topology, approved companion packages, canonical folder structure, env var map, 8-phase roadmap.
+  - `03-database-schema.md` — normalized 6-table PostgreSQL ERD, constraints, keyset indexes, triggers (`protect_immutable_columns`, reply validation, timestamps), and atomic RPC specs.
+  - `04-security-and-rls.md` — zero-trust RLS matrix, `SECURITY DEFINER` recursion-prevention helpers, Storage bucket RLS policies, and column-immutability protections.
+  - `05-authentication-and-profiles.md` — Email/Password, Password Reset, Google OAuth + mandatory `/onboarding/username` gate, username-only search, privacy rules.
+  - `06-messaging-and-realtime.md` — deterministic 1:1 `direct_pair_key` flow, group roles/admin matrix, keyset pagination, reply quotes, emoji reaction toggles, Realtime CDC & `REPLICA IDENTITY FULL`.
+  - `07-storage-and-media.md` — private `conversation-media` bucket (15 MiB limit, allowed MIME types), `avatars` bucket, direct browser-to-Storage upload flow (avoiding Vercel's 4.5 MB payload cap), XHR progress tracking, signed URL caching.
+  - `08-ui-design-system.md` — original Tsika brand identity, Light/Dark mode via `next-themes`, 6 WCAG AA-verified per-user conversation accent themes, desktop split vs. mobile single-pane navigation.
+  - `09-routes-and-components.md` — App Router route map, component tree, hooks, services, validations, and types boundaries.
+  - `10-setup-and-deployment.md` — beginner step-by-step setup for Supabase, Google Cloud OAuth, CLI migrations, GitHub, and Vercel.
+  - `11-testing-and-troubleshooting.md` — 15-area test verification matrix, phase gate rule, and beginner troubleshooting runbooks.
+- **Change Tracking & Decision Records (`docs/changes/`)**:
+  - `CHANGELOG.md`, `CURRENT_STATUS.md`, `KNOWN_ISSUES.md`, and ADRs `0001`–`0004`.
+- **Executable Phase Prompts (`docs/phase-prompts/`)**:
+  - `README.md` and self-contained prompts for Phases `01` through `08`.
+
+### Verified
+- Verified all required Phase 01 deliverables exist and align across blueprint, security, and phase prompt files; verified zero premature application code was generated.
