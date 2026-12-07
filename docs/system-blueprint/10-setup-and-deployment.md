@@ -80,9 +80,9 @@ All tables, RLS policies, triggers, RPCs, Realtime publications, and Storage buc
    npx supabase link --project-ref YOUR_PROJECT_REF
    ```
    *(Enter the database password you saved in Step 2 when prompted.)*
-2. Push all repository migrations to your Supabase database:
+2. Push all repository migrations to your linked remote Supabase database:
    ```bash
-   npx supabase db push
+   npx supabase db push --remote
    ```
 3. Verify in Supabase Dashboard:
    - **Table Editor**: Confirm `profiles`, `conversations`, `conversation_members`, `messages`, `message_reactions`, `conversation_preferences` exist with the **RLS enabled** badge.

@@ -1,17 +1,17 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getPublicEnv, hasSupabaseEnv } from "@/lib/env";
+import type { Database } from "@/types/database";
 
 /**
- * Refreshes the Supabase auth session cookie on each matched request.
- * Phase 03 will extend this helper with route guards for /login, /onboarding/username, and /chat.
+ * Refreshes the Supabase auth session cookie on each matched request and
+ * enforces route guards for guest auth pages, /onboarding/username, and /chat.
  */
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
     request,
   });
 
-  // Allow the Phase 02 landing page to render cleanly before .env.local is configured.
   if (!hasSupabaseEnv()) {
     return supabaseResponse;
   }
@@ -19,7 +19,7 @@ export async function updateSession(request: NextRequest) {
   const { NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY } =
     getPublicEnv();
 
-  const supabase = createServerClient(
+  const supabase = createServerClient<Database>(
     NEXT_PUBLIC_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY,
     {
@@ -42,8 +42,51 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  // Refresh the auth session token if expired so Server Components stay in sync.
-  await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const pathname = request.nextUrl.pathname;
+  const isProtectedChat = pathname === "/chat" || pathname.startsWith("/chat/");
+  const isOnboarding = pathname === "/onboarding/username";
+  const isGuestAuthPage = pathname === "/login" || pathname === "/signup";
+  const isHome = pathname === "/";
+
+  const redirectWithCookies = (targetPath: string) => {
+    const url = request.nextUrl.clone();
+    url.pathname = targetPath;
+    url.search = "";
+    const redirectResponse = NextResponse.redirect(url);
+    supabaseResponse.cookies.getAll().forEach((cookie) => {
+      redirectResponse.cookies.set(cookie);
+    });
+    return redirectResponse;
+  };
+
+  if (!user) {
+    if (isProtectedChat || isOnboarding) {
+      return redirectWithCookies("/login");
+    }
+    return supabaseResponse;
+  }
+
+  if (isProtectedChat || isOnboarding || isGuestAuthPage || isHome) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("username")
+      .eq("id", user.id)
+      .maybeSingle();
+
+    const hasUsername = Boolean(profile?.username);
+
+    if (!hasUsername) {
+      if (isProtectedChat || isGuestAuthPage || isHome) {
+        return redirectWithCookies("/onboarding/username");
+      }
+    } else if (isOnboarding || isGuestAuthPage || isHome) {
+      return redirectWithCookies("/chat");
+    }
+  }
 
   return supabaseResponse;
 }

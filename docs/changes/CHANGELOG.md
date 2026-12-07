@@ -6,6 +6,34 @@ All notable changes, database migrations, architectural decisions, and phase com
 
 ---
 
+## [Phase 03] — Authentication, User Profiles & Username System (2026-12-07)
+
+### Added
+- **Database Migration (`supabase/migrations/20261207120000_profiles_and_auth.sql`)**:
+  - Created `public.profiles` (`id`, `username`, `display_name`, `avatar_url`, `created_at`, `updated_at`) with **no `email` column**.
+  - Added case-insensitive unique index `profiles_username_lower_uidx` on `(lower(username)) WHERE username IS NOT NULL`.
+  - Added `set_updated_at()` and `handle_new_user()` triggers (never deriving `username` from email).
+  - Added `check_username_available(p_username text)` and `search_users_by_username(p_query text)` RPCs.
+  - Enabled RLS on `public.profiles` (`SELECT` for authenticated users on onboarded/own profiles, `UPDATE` for `auth.uid() = id`).
+  - Created `avatars` Storage bucket (5 MiB limit, JPEG/PNG/WebP/GIF) and user-scoped `storage.objects` policies.
+- **Types, Validations, Services & Hook**:
+  - `src/types/database.ts`, `src/types/profile.ts`.
+  - `src/lib/validations/auth.schema.ts`, `src/lib/validations/profile.schema.ts`.
+  - `src/services/auth.service.ts` (`signUpWithEmail`, `signInWithEmail`, `signInWithGoogle`, `requestPasswordReset`, `updatePassword`, `signOut`).
+  - `src/services/profile.service.ts` (`getMyProfile`, `checkUsernameAvailable`, `updateMyProfile`, `uploadAvatar`, `searchUsersByUsername`).
+  - `src/hooks/useDebounce.ts` (300 ms debounce helper).
+- **Middleware, Auth Callback & UI Routes**:
+  - Updated `src/lib/supabase/middleware.ts` to protect `/chat` and `/onboarding/username`, enforce the `@username` gate, and redirect authenticated users away from `/login` and `/signup`.
+  - Added `src/app/auth/callback/route.ts` for PKCE code exchange and `/onboarding/username` routing.
+  - Added `src/components/ui/dialog.tsx` and `src/components/ui/badge.tsx`.
+  - Added auth components (`LoginForm`, `SignupForm`, `ForgotPasswordForm`, `ResetPasswordForm`, `GoogleAuthButton`, `UsernameInputField`, `UsernameOnboardingForm`) and routes (`/login`, `/signup`, `/forgot-password`, `/reset-password`, `/onboarding/username`).
+  - Added `src/app/(protected)/layout.tsx`, `src/app/(protected)/chat/page.tsx`, `src/components/chat/ChatPlaceholderShell.tsx`, `src/components/chat/UsernameSearchDialog.tsx`, and `src/components/settings/ProfileSettingsDialog.tsx`.
+
+### Verified
+- `npm run typecheck` passed with 0 errors.
+- `npm run lint` passed with 0 errors.
+- `npm run build` was blocked in the sandbox by a loopback TCP restriction (`connect EPERM 127.0.0.1` for `@tailwindcss/turbopack`); local build & `npx supabase db push` + end-to-end auth flow verification remain pending user execution.
+
 ## [Phase 02] — Project Initialization and Infrastructure Setup (2026-12-07)
 
 ### Added

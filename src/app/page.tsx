@@ -1,6 +1,8 @@
-import { CheckCircle2, Clock, Layers, ShieldCheck } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, CheckCircle2, Clock, Layers, ShieldCheck } from "lucide-react";
 import { ThemeModeToggle } from "@/components/brand/ThemeModeToggle";
 import { TsikaLogo } from "@/components/brand/TsikaLogo";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -18,29 +20,43 @@ export default function HomePage() {
       <header className="border-b border-border bg-card/80 backdrop-blur-sm">
         <div className="mx-auto flex h-16 max-w-4xl items-center justify-between px-4 sm:px-6">
           <TsikaLogo size="md" />
-          <div className="flex items-center gap-3">
-            <span className="hidden text-xs font-medium text-muted-foreground sm:inline">
-              Phase 02 Foundation
-            </span>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="ghost" size="sm">
+              <Link href="/login">Sign in</Link>
+            </Button>
+            <Button asChild size="sm">
+              <Link href="/signup">Sign up</Link>
+            </Button>
             <ThemeModeToggle />
           </div>
         </div>
       </header>
 
       <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col justify-center gap-6 px-4 py-12 sm:px-6">
-        <section className="space-y-3">
+        <section className="space-y-4">
           <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
             <Layers className="size-3.5 text-primary" />
             Next.js App Router · TypeScript · Tailwind CSS · Supabase
           </p>
           <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Welcome to Tsika
+            Fast, private messaging with @username discovery
           </h1>
           <p className="max-w-2xl text-base text-muted-foreground">
-            Your core application shell, design tokens, Light/Dark theme
-            provider, and Supabase SSR infrastructure are initialized and ready
-            for Phase 03 authentication and user profiles.
+            Sign up with Email/Password or Google, claim your unique{" "}
+            <span className="font-mono text-foreground">@username</span>, and
+            keep your email address private.
           </p>
+          <div className="flex flex-wrap gap-3 pt-1">
+            <Button asChild size="lg">
+              <Link href="/signup">
+                Get started
+                <ArrowRight className="size-4" />
+              </Link>
+            </Button>
+            <Button asChild variant="outline" size="lg">
+              <Link href="/login">Sign in</Link>
+            </Button>
+          </div>
         </section>
 
         <section className="grid gap-4 sm:grid-cols-2">
@@ -48,16 +64,16 @@ export default function HomePage() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />
-                Frontend &amp; Theme Shell
+                Username-Only Identity
               </CardTitle>
               <CardDescription>
-                App Router, shadcn/ui Radix primitives, and Plus Jakarta Sans +
-                Geist Mono typography.
+                Case-insensitive unique @usernames with optional display names
+                and custom avatars.
               </CardDescription>
             </CardHeader>
             <CardContent className="text-xs text-muted-foreground">
-              Use the Sun/Moon toggle in the top right to verify Light and Dark
-              surfaces across reloads without hydration warnings.
+              Google OAuth users pick a public @username during onboarding so
+              private emails are never exposed.
             </CardContent>
           </Card>
 
@@ -80,8 +96,8 @@ export default function HomePage() {
             <CardContent className="text-xs text-muted-foreground">
               {supabaseConfigured ? (
                 <span>
-                  Browser, Server Component, and Middleware SSR helpers are
-                  ready for Phase 03.
+                  SSR auth cookies, Row Level Security, and Storage policies are
+                  ready.
                 </span>
               ) : (
                 <span>
