@@ -207,7 +207,7 @@ BEGIN
 
   INSERT INTO public.conversations (type, direct_pair_key, created_by)
   VALUES ('private', v_pair_key, v_caller_id)
-  ON CONFLICT (direct_pair_key) DO NOTHING
+  ON CONFLICT (direct_pair_key) WHERE direct_pair_key IS NOT NULL DO NOTHING
   RETURNING id INTO v_conversation_id;
 
   IF v_conversation_id IS NULL THEN

@@ -60,8 +60,8 @@ export function NewGroupDialog({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!open) {
+  function handleOpenChange(nextOpen: boolean) {
+    if (!nextOpen) {
       setGroupName("");
       setAvatarFile(null);
       setAvatarPreviewUrl((prev) => {
@@ -70,25 +70,30 @@ export function NewGroupDialog({
       });
       setQuery("");
       setResults([]);
+      setSearching(false);
       setSelectedUsers([]);
       setError(null);
       setSubmitting(false);
     }
-  }, [open]);
+    onOpenChange(nextOpen);
+  }
 
   useEffect(() => {
     const cleaned = debouncedQuery.trim().replace(/^@+/, "");
     if (cleaned.length < 2) {
-      setResults([]);
-      setSearching(false);
       return;
     }
 
     let cancelled = false;
-    setSearching(true);
-
     const supabase = createClient();
-    searchUsersByUsername(supabase, cleaned)
+
+    Promise.resolve()
+      .then(() => {
+        if (!cancelled) {
+          setSearching(true);
+        }
+        return searchUsersByUsername(supabase, cleaned);
+      })
       .then((rows) => {
         if (!cancelled) {
           setResults(rows);
@@ -166,7 +171,7 @@ export function NewGroupDialog({
       });
 
       toast.success(`Group "${parsed.data.name}" created!`);
-      onOpenChange(false);
+      handleOpenChange(false);
       onGroupCreated?.(conversationId);
       router.push(`/chat/${conversationId}`);
     } catch (err) {
@@ -181,7 +186,7 @@ export function NewGroupDialog({
   const cleanedQuery = query.trim().replace(/^@+/, "");
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>New Group</DialogTitle>
@@ -263,7 +268,14 @@ export function NewGroupDialog({
                 type="search"
                 placeholder="Search @username to add..."
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  const val = e.target.value;
+                  setQuery(val);
+                  if (val.trim().replace(/^@+/, "").length < 2) {
+                    setResults([]);
+                    setSearching(false);
+                  }
+                }}
                 className="pl-9 font-mono"
               />
             </div>
@@ -337,7 +349,7 @@ export function NewGroupDialog({
             <Button
               type="button"
               variant="outline"
-              onClick={() => onOpenChange(false)}
+              onClick={() => handleOpenChange(false)}
               disabled={submitting}
             >
               Cancel

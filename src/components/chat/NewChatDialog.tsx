@@ -39,30 +39,34 @@ export function NewChatDialog({
   const [startingUserId, setStartingUserId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!open) {
+  function handleOpenChange(nextOpen: boolean) {
+    if (!nextOpen) {
       setQuery("");
       setResults([]);
       setError(null);
+      setLoading(false);
       setStartingUserId(null);
     }
-  }, [open]);
+    onOpenChange(nextOpen);
+  }
 
   useEffect(() => {
     const cleaned = debouncedQuery.trim().replace(/^@+/, "");
     if (cleaned.length < 2) {
-      setResults([]);
-      setError(null);
-      setLoading(false);
       return;
     }
 
     let cancelled = false;
-    setLoading(true);
-    setError(null);
-
     const supabase = createClient();
-    searchUsersByUsername(supabase, cleaned)
+
+    Promise.resolve()
+      .then(() => {
+        if (!cancelled) {
+          setLoading(true);
+          setError(null);
+        }
+        return searchUsersByUsername(supabase, cleaned);
+      })
       .then((rows) => {
         if (!cancelled) {
           setResults(rows);
@@ -96,7 +100,7 @@ export function NewChatDialog({
         supabase,
         targetUser.id
       );
-      onOpenChange(false);
+      handleOpenChange(false);
       onConversationCreated?.(conversationId);
       router.push(`/chat/${conversationId}`);
     } catch (err) {
@@ -111,7 +115,7 @@ export function NewChatDialog({
   const cleanedQuery = query.trim().replace(/^@+/, "");
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>New Chat</DialogTitle>
@@ -127,7 +131,15 @@ export function NewChatDialog({
             type="search"
             placeholder="Search @username (min 2 chars)..."
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              const val = e.target.value;
+              setQuery(val);
+              if (val.trim().replace(/^@+/, "").length < 2) {
+                setResults([]);
+                setError(null);
+                setLoading(false);
+              }
+            }}
             className="pl-9 font-mono"
             autoFocus
           />

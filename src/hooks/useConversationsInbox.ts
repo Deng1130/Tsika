@@ -9,13 +9,16 @@ export function useConversationsInbox(
   userId: string,
   initialConversations: ConversationSummary[]
 ) {
+  const [prevInitial, setPrevInitial] =
+    useState<ConversationSummary[]>(initialConversations);
   const [conversations, setConversations] =
     useState<ConversationSummary[]>(initialConversations);
   const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
+  if (initialConversations !== prevInitial) {
+    setPrevInitial(initialConversations);
     setConversations(initialConversations);
-  }, [initialConversations]);
+  }
 
   const refresh = useCallback(async () => {
     const supabase = createClient();

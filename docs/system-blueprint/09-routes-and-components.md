@@ -34,6 +34,7 @@ Pages remain thin: they verify auth/params (Server Component) or compose feature
 | | `NewChatDialog.tsx` | Username-only search modal to start/open a 1:1 conversation. |
 | | `NewGroupDialog.tsx` | Group name, optional avatar, multi-user `@username` picker. |
 | | `ChatHeader.tsx` | Mobile back button, conversation avatar/title, settings drawer trigger. |
+| | `ConversationView.tsx` | Active conversation wrapper managing header, realtime metadata sync, read marking, and settings sheet. |
 | | `MessageList.tsx` | Keyset "Load older" trigger, grouped message bubbles, auto-scroll on new bottom messages. |
 | | `MessageBubble.tsx` | Sender label (in groups), quoted reply preview, text/media content, timestamp, hover action bar (Reply, React, Soft-Delete). |
 | | `ReactionBar.tsx` & `ReactionPicker.tsx` | Grouped reaction pills with counts/reactor tooltips & quick emoji picker. |

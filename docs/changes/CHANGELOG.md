@@ -6,6 +6,35 @@ All notable changes, database migrations, architectural decisions, and phase com
 
 ---
 
+## [Phase 04] — Conversation Management & Database Foundation (2026-12-07)
+
+### Added
+- **Database Migration (`supabase/migrations/20261207130000_conversations_and_members.sql`)**:
+  - Created `public.conversations` (`id`, `type`, `name`, `avatar_url`, `direct_pair_key` with partial unique index `conversations_direct_pair_key_uidx`, `created_by`, `last_message_at`, timestamps) and `conversations_set_updated_at` trigger.
+  - Created `public.conversation_members` (`(conversation_id, user_id)` PK, `role` in `('owner','admin','member')`, `joined_at`, `last_read_at`).
+  - Added `SECURITY DEFINER` RLS helpers (`is_conversation_member`, `is_conversation_admin`, `is_conversation_owner` with `SET search_path = public`).
+  - Added `protect_immutable_columns()` `BEFORE UPDATE` trigger on `conversations` and `conversation_members`.
+  - Added atomic RPCs: `create_private_conversation`, `create_group_conversation`, `mark_conversation_read`, and `update_member_role`.
+  - Enabled RLS with full `SELECT`/`INSERT`/`UPDATE`/`DELETE` policies, added group avatar policies on `avatars/group-{conversation_id}/...`, and added `conversations` & `conversation_members` to `supabase_realtime`.
+- **Types, Validations, Services & Hook**:
+  - `src/lib/validations/conversation.schema.ts`, `src/types/chat.ts`, updated `src/types/database.ts`.
+  - `src/services/conversation.service.ts` (`listUserConversations`, `getConversationDetails`, `createPrivateConversation`, `createGroupConversation`, `updateGroupName`, `uploadGroupAvatar`, `addGroupMembers`, `removeGroupMember`, `updateMemberRole`, `leaveGroupConversation`, `deleteGroupConversation`, `markConversationRead`).
+  - `src/hooks/useConversationsInbox.ts` (Realtime inbox subscription + focus refresh).
+- **Responsive Chat Shell, Dialogs & Group Management UI**:
+  - `src/components/ui/sheet.tsx`.
+  - `src/app/(protected)/chat/layout.tsx`, `src/app/(protected)/chat/page.tsx`, `src/app/(protected)/chat/[conversationId]/page.tsx`.
+  - `src/components/chat/ChatLayoutShell.tsx`, `ConversationSidebar.tsx`, `NewChatDialog.tsx`, `NewGroupDialog.tsx`, `ChatHeader.tsx`, `ConversationView.tsx`.
+  - `src/components/settings/ConversationSettingsSheet.tsx`, `GroupParticipantsPanel.tsx`.
+
+### Fixed
+- Added `supabase/migrations/20261207131500_fix_create_private_conversation_on_conflict.sql` (and updated `20261207130000_conversations_and_members.sql`) so `create_private_conversation` uses `ON CONFLICT (direct_pair_key) WHERE direct_pair_key IS NOT NULL DO NOTHING` to match the partial unique index `conversations_direct_pair_key_uidx`.
+
+### Verified
+- `eslint` on all Phase 04 files passed with 0 errors.
+- `npm run typecheck` passed with 0 errors.
+- `npm run build` passed (Next.js 16.5.0 Turbopack compiled `/chat` and `/chat/[conversationId]` cleanly).
+- Note: `npx supabase db push` and live multi-user Supabase verification remain pending user execution.
+
 ## [Phase 03] — Authentication, User Profiles & Username System (2026-12-07)
 
 ### Added
