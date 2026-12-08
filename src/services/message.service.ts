@@ -1,7 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
+  sendMediaMessageSchema,
   sendMessageSchema,
   toggleReactionSchema,
+  type SendMediaMessageInput,
   type SendMessageInput,
 } from "@/lib/validations/message.schema";
 import type {
@@ -262,6 +264,48 @@ export async function sendMessage(
   const hydrated = await hydrateMessages(supabase, [data as MessageRow]);
   if (!hydrated[0]) {
     throw new Error("Failed to load sent message.");
+  }
+  return hydrated[0];
+}
+
+export async function sendMediaMessage(
+  supabase: TypedSupabaseClient,
+  payload: SendMediaMessageInput
+): Promise<MessageWithRelations> {
+  const parsed = sendMediaMessageSchema.parse(payload);
+
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
+
+  if (authError || !user) {
+    throw new Error("You must be signed in to send media.");
+  }
+
+  const trimmedCaption = parsed.content?.trim();
+  const { data, error } = await supabase
+    .from("messages")
+    .insert({
+      conversation_id: parsed.conversationId,
+      sender_id: user.id,
+      content: trimmedCaption ? trimmedCaption : null,
+      reply_to_message_id: parsed.replyToMessageId ?? null,
+      message_type: parsed.messageType,
+      media_path: parsed.mediaPath,
+      media_mime_type: parsed.mediaMimeType,
+      media_size_bytes: parsed.mediaSizeBytes,
+    })
+    .select("*")
+    .single();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  const hydrated = await hydrateMessages(supabase, [data as MessageRow]);
+  if (!hydrated[0]) {
+    throw new Error("Failed to load sent media message.");
   }
   return hydrated[0];
 }

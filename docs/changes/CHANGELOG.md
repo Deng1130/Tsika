@@ -6,6 +6,25 @@ All notable changes, database migrations, architectural decisions, and phase com
 
 ---
 
+## [Phase 06] — Photo & Video Sharing (15 MB Private Storage) (2026-12-07)
+
+### Added
+- **Database & Storage Migration (`supabase/migrations/20261207150000_conversation_media_storage.sql`)**:
+  - Configured private `conversation-media` bucket (`public = false`, `file_size_limit = 15728640`, MIME whitelist for `image/jpeg`, `image/png`, `image/webp`, `image/gif`, `video/mp4`, `video/webm`, `video/quicktime`).
+  - Added `storage.objects` RLS policies (`SELECT`, `INSERT`, `DELETE`) validating `bucket_id = 'conversation-media'`, valid UUID first folder segment with `is_conversation_member(...)`, and second folder segment `= auth.uid()::text` on `INSERT`/`DELETE`.
+- **Validations, Services & Hooks**:
+  - `src/lib/validations/media.schema.ts`: 15 MiB (`15,728,640` bytes) and MIME type validation with user-friendly error messages and file size formatting.
+  - `src/lib/validations/message.schema.ts` & `src/services/message.service.ts`: added `sendMediaMessageSchema` and `sendMediaMessage` for `image`/`video` message inserts with optional captions and replies.
+  - `src/services/media.service.ts`: direct browser-to-Supabase Storage upload via `XMLHttpRequest` (`xhr.upload.onprogress`, `AbortSignal` cancellation, user JWT), orphaned object cleanup (`deleteConversationMedia`), and batch/single 1-hour signed URL helpers (`getSignedMediaUrls`, `getSignedMediaUrl`).
+  - `src/hooks/useMediaUpload.ts`, `src/hooks/useSignedMediaUrls.ts`, and `registerSentMessage` in `src/hooks/useRealtimeMessages.ts`.
+- **Modular Media UI Components & Chat Integration**:
+  - `src/components/media/MediaPickerButton.tsx` (client-side 15 MB + MIME validation before preview).
+  - `src/components/media/MediaPreviewModal.tsx` (pre-send image/video preview with `URL.createObjectURL` cleanup, optional caption, `0–100%` progress bar, Cancel, and Retry on failure).
+  - `src/components/media/MessageMediaViewer.tsx` (signed URL image thumbnail + click-to-zoom lightbox dialog, inline `<video controls preload="metadata" playsInline>` player, loading skeleton, and automatic one-time signed URL refresh + manual reload on error).
+  - Updated `MessageComposer.tsx`, `MessageBubble.tsx`, `MessageList.tsx`, and `ConversationView.tsx`.
+
+---
+
 ## [Phase 05] — Real-Time Messaging, Replies & Emoji Reactions (2026-12-07)
 
 ### Added

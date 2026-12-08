@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowUp, Loader2, MessageSquareText } from "lucide-react";
 import { MessageBubble } from "@/components/chat/MessageBubble";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useSignedMediaUrls } from "@/hooks/useSignedMediaUrls";
 import type { MessageWithRelations } from "@/types/chat";
 
 interface MessageListProps {
@@ -44,6 +45,16 @@ export function MessageList({
   const initialScrolledRef = useRef<boolean>(false);
   const prevLastMessageIdRef = useRef<string | null>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
+
+  const mediaPaths = useMemo(
+    () =>
+      messages
+        .filter((m) => !m.deleted_at && Boolean(m.media_path))
+        .map((m) => m.media_path as string),
+    [messages]
+  );
+  const { urlsByPath, loadingPaths, refreshSignedUrl } =
+    useSignedMediaUrls(mediaPaths);
 
   // Preserve scroll position when older messages are prepended
   useLayoutEffect(() => {
@@ -203,6 +214,15 @@ export function MessageList({
               isGroup={isGroup}
               showSenderHeader={showSenderHeader}
               isHighlighted={highlightedId === message.id}
+              signedMediaUrl={
+                message.media_path ? urlsByPath[message.media_path] : undefined
+              }
+              mediaLoading={
+                message.media_path
+                  ? Boolean(loadingPaths[message.media_path])
+                  : false
+              }
+              onRefreshMediaUrl={refreshSignedUrl}
               onReply={onReply}
               onToggleReaction={onToggleReaction}
               onSoftDelete={onSoftDelete}

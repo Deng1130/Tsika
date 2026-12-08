@@ -544,6 +544,10 @@ export function useRealtimeMessages({
     [currentUserId]
   );
 
+  const registerSentMessage = useCallback((message: MessageWithRelations) => {
+    setMessages((prev) => upsertMessage(prev, message));
+  }, []);
+
   return {
     messages,
     loadingInitial,
@@ -552,6 +556,7 @@ export function useRealtimeMessages({
     error,
     loadOlderMessages,
     sendMessage,
+    registerSentMessage,
     dismissFailedMessage,
     softDeleteMessage,
     toggleReaction,

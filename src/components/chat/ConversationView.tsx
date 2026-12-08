@@ -45,6 +45,7 @@ export function ConversationView({
     error,
     loadOlderMessages,
     sendMessage,
+    registerSentMessage,
     dismissFailedMessage,
     softDeleteMessage,
     toggleReaction,
@@ -146,9 +147,12 @@ export function ConversationView({
       />
 
       <MessageComposer
+        conversationId={conversation.id}
+        currentUserId={currentUserId}
         replyingTo={replyingTo}
         onCancelReply={() => setReplyingTo(null)}
         onSend={sendMessage}
+        onMediaSent={registerSentMessage}
       />
 
       <ConversationSettingsSheet

@@ -2,22 +2,35 @@
 
 import { useEffect, useRef, useState } from "react";
 import { CornerUpLeft, SendHorizontal, X } from "lucide-react";
+import { MediaPickerButton } from "@/components/media/MediaPickerButton";
+import { MediaPreviewModal } from "@/components/media/MediaPreviewModal";
 import { Button } from "@/components/ui/button";
+import type { MediaKind } from "@/lib/validations/media.schema";
 import type { MessageWithRelations } from "@/types/chat";
 
 interface MessageComposerProps {
+  conversationId: string;
+  currentUserId: string;
   replyingTo: MessageWithRelations | null;
   onCancelReply: () => void;
   onSend: (content: string, replyTo: MessageWithRelations | null) => Promise<void>;
+  onMediaSent: (message: MessageWithRelations) => void;
 }
 
 export function MessageComposer({
+  conversationId,
+  currentUserId,
   replyingTo,
   onCancelReply,
   onSend,
+  onMediaSent,
 }: MessageComposerProps) {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
+  const [selectedMedia, setSelectedMedia] = useState<{
+    file: File;
+    kind: MediaKind;
+  } | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   useEffect(() => {
@@ -82,7 +95,12 @@ export function MessageComposer({
               <p className="truncate text-muted-foreground">
                 {replyingTo.deleted_at
                   ? "Original message deleted"
-                  : replyingTo.content || "Attachment"}
+                  : replyingTo.content ||
+                    (replyingTo.message_type === "image"
+                      ? "Photo"
+                      : replyingTo.message_type === "video"
+                        ? "Video"
+                        : "Attachment")}
               </p>
             </div>
           </div>
@@ -100,6 +118,11 @@ export function MessageComposer({
       )}
 
       <div className="flex items-end gap-2">
+        <MediaPickerButton
+          disabled={sending}
+          onFileSelected={(file, kind) => setSelectedMedia({ file, kind })}
+        />
+
         <textarea
           ref={textareaRef}
           rows={1}
@@ -127,6 +150,20 @@ export function MessageComposer({
           <SendHorizontal className="size-4" />
         </Button>
       </div>
+
+      <MediaPreviewModal
+        open={Boolean(selectedMedia)}
+        file={selectedMedia?.file ?? null}
+        mediaKind={selectedMedia?.kind ?? null}
+        conversationId={conversationId}
+        currentUserId={currentUserId}
+        replyingTo={replyingTo}
+        onClose={() => setSelectedMedia(null)}
+        onSent={(message) => {
+          onCancelReply();
+          onMediaSent(message);
+        }}
+      />
     </div>
   );
 }

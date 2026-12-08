@@ -5,6 +5,7 @@ import { Reply, Trash2, X } from "lucide-react";
 import { ReactionBar } from "@/components/chat/ReactionBar";
 import { ReactionPicker } from "@/components/chat/ReactionPicker";
 import { ReplyPreview } from "@/components/chat/ReplyPreview";
+import { MessageMediaViewer } from "@/components/media/MessageMediaViewer";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import type { MessageWithRelations } from "@/types/chat";
@@ -15,6 +16,9 @@ interface MessageBubbleProps {
   isGroup: boolean;
   showSenderHeader: boolean;
   isHighlighted?: boolean;
+  signedMediaUrl?: string;
+  mediaLoading?: boolean;
+  onRefreshMediaUrl?: (path: string) => Promise<string | null>;
   onReply: (message: MessageWithRelations) => void;
   onToggleReaction: (messageId: string, emoji: string) => void;
   onSoftDelete: (messageId: string) => void;
@@ -37,6 +41,9 @@ export function MessageBubble({
   isGroup,
   showSenderHeader,
   isHighlighted = false,
+  signedMediaUrl,
+  mediaLoading = false,
+  onRefreshMediaUrl,
   onReply,
   onToggleReaction,
   onSoftDelete,
@@ -135,9 +142,26 @@ export function MessageBubble({
                 This message was deleted
               </p>
             ) : (
-              <p className="whitespace-pre-wrap break-words leading-relaxed">
-                {message.content}
-              </p>
+              <>
+                {(message.message_type === "image" ||
+                  message.message_type === "video") &&
+                  message.media_path && (
+                    <div className="mb-1">
+                      <MessageMediaViewer
+                        messageType={message.message_type}
+                        mediaPath={message.media_path}
+                        signedUrl={signedMediaUrl}
+                        loading={mediaLoading}
+                        onRefreshUrl={onRefreshMediaUrl}
+                      />
+                    </div>
+                  )}
+                {message.content && (
+                  <p className="whitespace-pre-wrap break-words leading-relaxed">
+                    {message.content}
+                  </p>
+                )}
+              </>
             )}
 
             <div
