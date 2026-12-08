@@ -23,7 +23,7 @@
 - [Features](#features)
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
-- [Running Locally (For Teammates)](#running-locally-for-teammates)
+- [Running Locally](#running-locally)
 - [Available Scripts](#available-scripts)
 - [Documentation](#documentation)
 - [Troubleshooting](#troubleshooting)
@@ -98,7 +98,7 @@ Tsika/
 
 ---
 
-## Running Locally (For Teammates)
+## Running Locally
 
 Follow these steps to run Tsika locally against the shared Supabase backend using a provided `.env.local` file.
 
