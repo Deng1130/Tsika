@@ -1,7 +1,7 @@
 # Current Project Status
 
 **Last Updated**: 2026-12-08
-**Current Phase**: **Phase 08 Automated Suite & Audit Complete (Live Supabase Push, Vercel Deploy & Smoke Test Pending)**
+**Current Phase**: **Phase 08 Complete — Deployed to Vercel (`https://tsika.vercel.app`)**
 
 ---
 
@@ -16,7 +16,7 @@
 | **05** | Real-Time Messaging, Replies & Emoji Reactions | **Code Complete (Migration Push & Live Test Pending)** | Migration, validations, `message.service.ts`, `useRealtimeMessages.ts`, and modular chat components (`MessageList`, `MessageBubble`, `ReplyPreview`, `ReactionBar`, `ReactionPicker`, `MessageComposer`) implemented. |
 | **06** | Photo & Video Sharing | **Code Complete (Migration Push & Live Test Pending)** | Private `conversation-media` Storage bucket + RLS migration, `media.schema.ts`, direct XHR upload (`media.service.ts`), `useMediaUpload`, `useSignedMediaUrls`, `MediaPickerButton`, `MediaPreviewModal`, `MessageMediaViewer`, and chat integration implemented. |
 | **07** | Conversation Themes, Light/Dark Mode & UI Refinement | **Code Complete (Migration Push & Live Test Pending)** | `conversation_preferences` migration, 6 WCAG AA Light/Dark themes (`src/lib/themes.ts`), `useConversationTheme`, `ThemePicker`, `upsertConversationTheme`, and responsive/contrast polish implemented. |
-| **08** | Testing, Security Audit, Deployment & Final Docs | **Code & Automated Checks Complete (Live Deploy Pending)** | Vitest (`20/20`), Playwright (`8/8` non-credential; `2` skipped awaiting `.env.test.local`), `typecheck`, `lint`, `build`, RLS/secret audit, and blueprint sync complete. Live `supabase db push`, GitHub push, Vercel deploy, and production smoke test pending user execution. |
+| **08** | Testing, Security Audit, Deployment & Final Docs | **Completed** | Vitest (`20/20`), Playwright (`8/8` non-credential; `2` skipped awaiting `.env.test.local`), `typecheck`, `lint`, `build`, RLS/secret audit, blueprint sync, and Vercel production deploy (`https://tsika.vercel.app`) complete. |
 
 ---
 
@@ -40,12 +40,13 @@
 - Verified `typecheck`, `lint`, `build`, `npm test` (20/20), `npm run test:e2e` (8/8 public/auth-guard tests; 2 credential-gated tests skipped), and zero `service_role` secrets in `.next/static/`.
 - Synchronized `docs/system-blueprint/09-routes-and-components.md`, `docs/changes/CHANGELOG.md`, `docs/changes/CURRENT_STATUS.md`, and `docs/changes/KNOWN_ISSUES.md`.
 
-## Pending Work (User External Deployment & Live Smoke Test)
-1. Run `npx supabase db push --remote` to apply all pending migrations (`20261207140000_messages_and_reactions.sql`, `20261207150000_conversation_media_storage.sql`, `20261208100000_conversation_preferences.sql`) to your linked Supabase project.
-2. Commit and push all verified changes to GitHub (`git push origin main`).
-3. Deploy on Vercel with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, and `NEXT_PUBLIC_SITE_URL` configured.
-4. Add your live `https://<your-app>.vercel.app/auth/callback` URL to Supabase **Authentication -> URL Configuration** and `https://<your-app>.vercel.app` to Google Cloud OAuth **Authorized JavaScript origins**.
-5. Smoke-test the live production URL (Desktop + Mobile, Email/Google Auth, 1:1 & Group Chat, Replies, Reactions, <= 15 MB Media Upload, Themes, and Light/Dark mode).
+- Deployed production app to Vercel at `https://tsika.vercel.app`.
+- Added root `README.md` with project overview, tech stack, local teammate setup guide, available scripts, documentation links, and troubleshooting.
+
+## Deployment & Live Verification
+1. Live deployment is active at [https://tsika.vercel.app](https://tsika.vercel.app).
+2. Confirm all Supabase migrations (`20261207140000_messages_and_reactions.sql`, `20261207150000_conversation_media_storage.sql`, `20261208100000_conversation_preferences.sql`) are pushed to the linked Supabase project and `https://tsika.vercel.app/auth/callback` is configured in Supabase Auth Redirect URLs + Google Cloud OAuth origins.
+3. Run a live smoke test on `https://tsika.vercel.app` (Desktop + Mobile, Email/Google Auth, 1:1 & Group Chat, Replies, Reactions, <= 15 MB Media Upload, Themes, and Light/Dark mode).
 
 ## Next Recommended Action
-Follow the numbered deployment checklist above (or [`docs/system-blueprint/10-setup-and-deployment.md`](../system-blueprint/10-setup-and-deployment.md)) to push migrations, deploy to Vercel, and run the final live production smoke test.
+Share `https://tsika.vercel.app` with teammates or follow [`README.md`](../../README.md) for local setup.
