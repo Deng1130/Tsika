@@ -87,7 +87,7 @@ export function MessageComposer({
       {replyingTo && (
         <div className="mb-2 flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/50 px-3 py-1.5 text-xs">
           <div className="flex min-w-0 items-center gap-2">
-            <CornerUpLeft className="size-3.5 shrink-0 text-primary" />
+            <CornerUpLeft className="size-3.5 shrink-0 text-[var(--chat-accent)]" />
             <div className="min-w-0">
               <span className="font-semibold text-foreground">
                 Replying to {replyAuthor}
@@ -135,7 +135,7 @@ export function MessageComposer({
           onKeyDown={handleKeyDown}
           placeholder="Write a message..."
           aria-label="Message input"
-          className="max-h-[140px] min-h-[40px] flex-1 resize-none rounded-xl border border-input bg-background px-3.5 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="max-h-[140px] min-h-[40px] flex-1 resize-none rounded-xl border border-input bg-background px-3.5 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--chat-ring)]"
         />
 
         <Button
@@ -145,7 +145,7 @@ export function MessageComposer({
           disabled={!text.trim() || sending}
           aria-label="Send message"
           title="Send message"
-          className="size-10 shrink-0 rounded-xl"
+          className="size-10 shrink-0 rounded-xl bg-[var(--chat-accent)] text-[var(--chat-accent-foreground)] hover:opacity-90 disabled:opacity-50"
         >
           <SendHorizontal className="size-4" />
         </Button>

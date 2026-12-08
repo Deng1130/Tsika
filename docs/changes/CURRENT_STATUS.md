@@ -1,7 +1,7 @@
 # Current Project Status
 
-**Last Updated**: 2026-12-07
-**Current Phase**: **Phase 06 Code Complete (Migration Push & Live Verification Pending)**
+**Last Updated**: 2026-12-08
+**Current Phase**: **Phase 07 Code Complete (Migration Push & Live Verification Pending)**
 
 ---
 
@@ -15,7 +15,7 @@
 | **04** | Conversation Management & Database Foundation | **Completed** | Migrations pushed; 1:1 chat deduplication, group creation, and desktop/mobile responsive layout verified by user. |
 | **05** | Real-Time Messaging, Replies & Emoji Reactions | **Code Complete (Migration Push & Live Test Pending)** | Migration, validations, `message.service.ts`, `useRealtimeMessages.ts`, and modular chat components (`MessageList`, `MessageBubble`, `ReplyPreview`, `ReactionBar`, `ReactionPicker`, `MessageComposer`) implemented. |
 | **06** | Photo & Video Sharing | **Code Complete (Migration Push & Live Test Pending)** | Private `conversation-media` Storage bucket + RLS migration, `media.schema.ts`, direct XHR upload (`media.service.ts`), `useMediaUpload`, `useSignedMediaUrls`, `MediaPickerButton`, `MediaPreviewModal`, `MessageMediaViewer`, and chat integration implemented. |
-| **07** | Conversation Themes, Light/Dark Mode & UI Refinement | Pending | Depends on Phase 06. |
+| **07** | Conversation Themes, Light/Dark Mode & UI Refinement | **Code Complete (Migration Push & Live Test Pending)** | `conversation_preferences` migration, 6 WCAG AA Light/Dark themes (`src/lib/themes.ts`), `useConversationTheme`, `ThemePicker`, `upsertConversationTheme`, and responsive/contrast polish implemented. |
 | **08** | Testing, Security Audit, Deployment & Final Docs | Pending | Depends on Phase 07. |
 
 ---
@@ -27,11 +27,17 @@
 - Created `src/hooks/useMediaUpload.ts` and `src/hooks/useSignedMediaUrls.ts`, and added `registerSentMessage` to `src/hooks/useRealtimeMessages.ts`.
 - Built `src/components/media/MediaPickerButton.tsx`, `MediaPreviewModal.tsx`, and `MessageMediaViewer.tsx`, and wired them into `MessageComposer.tsx`, `MessageBubble.tsx`, `MessageList.tsx`, and `ConversationView.tsx`.
 
+## Completed Work (Phase 07)
+- Created `supabase/migrations/20261208100000_conversation_preferences.sql` (`conversation_preferences` table, `set_updated_at()` trigger, and `SELECT`/`INSERT`/`UPDATE` RLS policies).
+- Added `src/lib/themes.ts` and `[data-chat-theme="..."]` CSS variables in `src/app/globals.css` for all 6 WCAG AA-verified Light/Dark palettes (`blue`, `purple`, `pink`, `green`, `orange`, `red`).
+- Updated `src/types/database.ts`, `src/types/chat.ts`, and `src/services/conversation.service.ts` (`listUserConversations`, `getConversationDetails`, `upsertConversationTheme`).
+- Created `src/hooks/useConversationTheme.ts`, `src/components/chat/ConversationThemeContext.tsx`, and `src/components/settings/ThemePicker.tsx`, and wired them into `ConversationSettingsSheet`, `ChatLayoutShell`, `ConversationSidebar`, `ConversationView`, `ChatHeader`, `MessageBubble`, `ReplyPreview`, `ReactionBar`, and `MessageComposer`.
+
 ## Pending Work
 - **User external setup & verification**:
-  1. Run `npx supabase db push` to apply `20261207140000_messages_and_reactions.sql` and `20261207150000_conversation_media_storage.sql` to Supabase.
-  2. Verify two-browser live messaging, keyset pagination (> 30 messages), replies, emoji reaction toggles, and <= 15 MB photo/video upload, progress, playback, and RLS isolation.
-- Implement conversation themes, tests, security audit, and production deployment across Phases 07–08.
+  1. Run `npx supabase db push` to apply `20261207140000_messages_and_reactions.sql`, `20261207150000_conversation_media_storage.sql`, and `20261208100000_conversation_preferences.sql` to Supabase.
+  2. Verify two-browser live messaging, keyset pagination (> 30 messages), replies, emoji reaction toggles, <= 15 MB photo/video sharing, per-user conversation themes across Light/Dark mode, and desktop/tablet/mobile viewports.
+- Complete Phase 08 (automated tests, security audit, and production deployment).
 
 ## Next Recommended Action
-1. Run `npx supabase db push`, verify Phases 05 & 06 in the browser, then start Phase 07 using [`docs/phase-prompts/phase-07-themes-and-ui-polish.md`](../phase-prompts/phase-07-themes-and-ui-polish.md).
+1. Run `npx supabase db push`, verify Phases 05–07 in the browser, then start Phase 08 using [`docs/phase-prompts/phase-08-testing-security-deployment.md`](../phase-prompts/phase-08-testing-security-deployment.md).

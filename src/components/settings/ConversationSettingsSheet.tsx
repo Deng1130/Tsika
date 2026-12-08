@@ -2,6 +2,7 @@
 
 import { getInitials } from "@/components/settings/ProfileSettingsDialog";
 import { GroupParticipantsPanel } from "@/components/settings/GroupParticipantsPanel";
+import { ThemePicker } from "@/components/settings/ThemePicker";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Sheet,
@@ -10,13 +11,16 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import type { ConversationDetails } from "@/types/chat";
+import type { ConversationDetails, ConversationTheme } from "@/types/chat";
 
 interface ConversationSettingsSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   conversation: ConversationDetails;
   currentUserId: string;
+  theme: ConversationTheme;
+  savingTheme?: boolean;
+  onSelectTheme: (theme: ConversationTheme) => void;
   onUpdated: () => Promise<void>;
 }
 
@@ -25,6 +29,9 @@ export function ConversationSettingsSheet({
   onOpenChange,
   conversation,
   currentUserId,
+  theme,
+  savingTheme = false,
+  onSelectTheme,
   onUpdated,
 }: ConversationSettingsSheetProps) {
   const isGroup = conversation.type === "group";
@@ -35,17 +42,26 @@ export function ConversationSettingsSheet({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="gap-0 p-0">
-        <SheetHeader>
+      <SheetContent side="right" className="gap-0 overflow-y-auto p-0">
+        <SheetHeader className="border-b border-border">
           <SheetTitle>
             {isGroup ? "Group Details" : "Conversation Info"}
           </SheetTitle>
           <SheetDescription>
             {isGroup
-              ? "Manage group details, participants, and permissions."
-              : "Private 1-on-1 conversation details."}
+              ? "Customize your theme and manage group participants."
+              : "Customize your theme and view conversation details."}
           </SheetDescription>
         </SheetHeader>
+
+        <div className="p-4 pb-0">
+          <ThemePicker
+            value={theme}
+            onChange={onSelectTheme}
+            disabled={savingTheme}
+            isGroup={isGroup}
+          />
+        </div>
 
         {isGroup ? (
           <GroupParticipantsPanel
@@ -57,7 +73,7 @@ export function ConversationSettingsSheet({
         ) : (
           <div className="space-y-4 p-4">
             <div className="flex items-center gap-3 rounded-xl border border-border bg-muted/30 p-3">
-              <Avatar className="size-12">
+              <Avatar className="size-12 shrink-0">
                 {otherMember?.avatar_url && (
                   <AvatarImage
                     src={otherMember.avatar_url}
@@ -85,11 +101,6 @@ export function ConversationSettingsSheet({
                 )}
               </div>
             </div>
-
-            <p className="text-xs text-muted-foreground">
-              Per-conversation accent themes and shared media controls will
-              appear here in Phases 06–07.
-            </p>
           </div>
         )}
       </SheetContent>

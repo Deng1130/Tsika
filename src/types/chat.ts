@@ -4,9 +4,12 @@ import type { PublicProfile } from "@/types/profile";
 export type ConversationRow = Database["public"]["Tables"]["conversations"]["Row"];
 export type ConversationMemberRow =
   Database["public"]["Tables"]["conversation_members"]["Row"];
+export type ConversationPreferenceRow =
+  Database["public"]["Tables"]["conversation_preferences"]["Row"];
 
 export type ConversationType = ConversationRow["type"];
 export type ConversationRole = ConversationMemberRow["role"];
+export type ConversationTheme = ConversationPreferenceRow["theme"];
 
 export interface ConversationMemberWithProfile {
   conversation_id: string;
@@ -30,6 +33,7 @@ export interface ConversationSummary {
   my_last_read_at: string;
   other_member: PublicProfile | null;
   member_count: number;
+  theme: ConversationTheme;
 }
 
 export interface ConversationDetails {
@@ -43,6 +47,7 @@ export interface ConversationDetails {
   updated_at: string;
   my_role: ConversationRole;
   members: ConversationMemberWithProfile[];
+  theme: ConversationTheme;
 }
 
 export type MessageRow = Database["public"]["Tables"]["messages"]["Row"];

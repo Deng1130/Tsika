@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChatHeader } from "@/components/chat/ChatHeader";
+import { useConversationThemeSync } from "@/components/chat/ConversationThemeContext";
 import { MessageComposer } from "@/components/chat/MessageComposer";
 import { MessageList } from "@/components/chat/MessageList";
 import { ConversationSettingsSheet } from "@/components/settings/ConversationSettingsSheet";
+import { useConversationTheme } from "@/hooks/useConversationTheme";
 import { useRealtimeMessages } from "@/hooks/useRealtimeMessages";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -30,6 +32,14 @@ export function ConversationView({
     useState<ConversationDetails>(initialConversation);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [replyingTo, setReplyingTo] = useState<MessageWithRelations | null>(null);
+  const { notifyThemeUpdated } = useConversationThemeSync();
+
+  const { theme, isSaving: savingTheme, selectTheme } = useConversationTheme({
+    conversationId: conversation.id,
+    userId: currentUserId,
+    initialTheme: conversation.theme,
+    onThemeUpdated: notifyThemeUpdated,
+  });
 
   if (initialConversation !== prevInitial) {
     setPrevInitial(initialConversation);
@@ -122,7 +132,10 @@ export function ConversationView({
   }, [conversation.id, lastMessageId]);
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-card">
+    <div
+      data-chat-theme={theme}
+      className="flex h-full min-h-0 flex-col bg-card"
+    >
       <ChatHeader
         conversation={conversation}
         currentUserId={currentUserId}
@@ -160,6 +173,9 @@ export function ConversationView({
         onOpenChange={setSettingsOpen}
         conversation={conversation}
         currentUserId={currentUserId}
+        theme={theme}
+        savingTheme={savingTheme}
+        onSelectTheme={(nextTheme) => void selectTheme(nextTheme)}
         onUpdated={refreshDetails}
       />
     </div>

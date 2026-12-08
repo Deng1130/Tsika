@@ -198,10 +198,11 @@ export function ConversationSidebar({
                 <Link
                   key={conv.id}
                   href={`/chat/${conv.id}`}
+                  data-chat-theme={conv.theme}
                   className={cn(
                     "flex items-center gap-3 rounded-xl px-3 py-2.5 transition",
                     isActive
-                      ? "bg-primary/10 text-foreground ring-1 ring-primary/25"
+                      ? "bg-[var(--chat-accent-soft)] text-foreground ring-1 ring-[var(--chat-ring)]/35"
                       : "hover:bg-accent/70"
                   )}
                 >
@@ -209,7 +210,10 @@ export function ConversationSidebar({
                     {avatarUrl && <AvatarImage src={avatarUrl} alt={title} />}
                     <AvatarFallback
                       className={cn(
-                        isGroup && "bg-primary/10 text-primary",
+                        isGroup &&
+                          (isActive
+                            ? "bg-[var(--chat-accent-soft)] text-[var(--chat-accent)]"
+                            : "bg-primary/10 text-primary"),
                         "text-xs font-medium"
                       )}
                     >

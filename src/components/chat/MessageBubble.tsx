@@ -75,7 +75,7 @@ export function MessageBubble({
         "group flex w-full gap-2 px-3 sm:px-4",
         isOwn ? "justify-end" : "justify-start",
         showSenderHeader ? "mt-3" : "mt-0.5",
-        isHighlighted && "rounded-xl bg-primary/10 py-1 transition-colors duration-500"
+        isHighlighted && "rounded-xl bg-[var(--chat-accent-soft)] py-1 transition-colors duration-500"
       )}
     >
       {/* Left avatar spacer for incoming group messages */}
@@ -97,7 +97,7 @@ export function MessageBubble({
 
       <div
         className={cn(
-          "flex max-w-[82%] flex-col sm:max-w-[70%]",
+          "flex min-w-0 max-w-[82%] flex-col sm:max-w-[70%]",
           isOwn ? "items-end" : "items-start"
         )}
       >
@@ -121,10 +121,10 @@ export function MessageBubble({
           {/* Bubble */}
           <div
             className={cn(
-              "relative rounded-2xl px-3.5 py-2 text-sm shadow-xs",
+              "relative min-w-0 max-w-full rounded-2xl px-3.5 py-2 text-sm shadow-xs",
               isOwn
-                ? "rounded-br-sm bg-primary text-primary-foreground"
-                : "rounded-bl-sm border border-border bg-muted/60 text-foreground",
+                ? "rounded-br-sm bg-[var(--chat-bubble-own)] text-[var(--chat-bubble-own-text)]"
+                : "rounded-bl-sm border border-border bg-muted/75 text-foreground dark:bg-muted/60",
               isOptimistic && !isFailed && "opacity-75",
               isFailed && "border border-destructive bg-destructive/15 text-foreground"
             )}
@@ -157,7 +157,7 @@ export function MessageBubble({
                     </div>
                   )}
                 {message.content && (
-                  <p className="whitespace-pre-wrap break-words leading-relaxed">
+                  <p className="whitespace-pre-wrap [overflow-wrap:anywhere] leading-relaxed">
                     {message.content}
                   </p>
                 )}

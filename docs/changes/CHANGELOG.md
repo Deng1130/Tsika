@@ -6,6 +6,23 @@ All notable changes, database migrations, architectural decisions, and phase com
 
 ---
 
+## [Phase 07] — Conversation Themes, Light/Dark Mode & UI Refinement (2026-12-08)
+
+### Added
+- **Database Migration (`supabase/migrations/20261208100000_conversation_preferences.sql`)**:
+  - Created `public.conversation_preferences` (`(conversation_id, user_id)` composite PK, `theme` CHECK `IN ('blue', 'purple', 'pink', 'green', 'orange', 'red')` DEFAULT `'blue'`, `updated_at`), `set_updated_at()` trigger, and `SELECT`/`INSERT`/`UPDATE` RLS policies enforcing `auth.uid() = user_id AND is_conversation_member(conversation_id, auth.uid())`.
+- **Theme System, Hook & Service**:
+  - `src/lib/themes.ts`: defined all 6 WCAG AA-verified (`>= 4.5:1`) Light & Dark mode palettes (`blue`, `purple`, `pink`, `green`, `orange`, `red`) and normalization helpers.
+  - `src/app/globals.css`: added `--chat-bubble-own`, `--chat-bubble-own-text`, `--chat-accent`, `--chat-accent-foreground`, `--chat-accent-soft`, `--chat-ring` CSS variables and `[data-chat-theme="..."]` Light/Dark selectors.
+  - `src/hooks/useConversationTheme.ts` & `src/components/chat/ConversationThemeContext.tsx`: optimistic per-conversation theme state with rollback on error and instant sidebar sync.
+  - `src/services/conversation.service.ts`, `src/types/database.ts`, `src/types/chat.ts`: loaded per-conversation themes in `listUserConversations` and `getConversationDetails`, and added `upsertConversationTheme`.
+- **UI Components & Responsive/Contrast Polish**:
+  - `src/components/settings/ThemePicker.tsx`: accessible 6-swatch `radiogroup` selector with active check state and per-user group indicator.
+  - Wired `ThemePicker` into `ConversationSettingsSheet.tsx` and applied `--chat-*` CSS variables across `ConversationView.tsx`, `ConversationSidebar.tsx`, `ChatHeader.tsx`, `MessageBubble.tsx`, `ReplyPreview.tsx`, `ReactionBar.tsx`, and `MessageComposer.tsx`.
+  - Added `[overflow-wrap:anywhere]` and `min-w-0` bubble constraints in `MessageBubble.tsx` to prevent long-URL horizontal overflow on mobile viewports.
+
+---
+
 ## [Phase 06] — Photo & Video Sharing (15 MB Private Storage) (2026-12-07)
 
 ### Added

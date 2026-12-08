@@ -60,7 +60,9 @@ export function ChatHeader({
         <Avatar className="size-10 shrink-0">
           {avatarUrl && <AvatarImage src={avatarUrl} alt={title} />}
           <AvatarFallback
-            className={cn(isGroup && "bg-primary/10 text-primary")}
+            className={cn(
+              isGroup && "bg-[var(--chat-accent-soft)] text-[var(--chat-accent)]"
+            )}
           >
             {isGroup ? (
               <Users className="size-5" />
@@ -95,6 +97,7 @@ export function ChatHeader({
         onClick={onOpenSettings}
         aria-label="Conversation details and settings"
         title="Conversation details"
+        className="text-[var(--chat-accent)] hover:bg-[var(--chat-accent-soft)] hover:text-[var(--chat-accent)]"
       >
         <Info className="size-5" />
       </Button>

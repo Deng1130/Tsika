@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { cn } from "cn";
+import { groupReactions } from "@/lib/reactions";
 import type { MessageReactionGroup, MessageReactionItem } from "@/types/chat";
 
 interface ReactionBarProps {
@@ -17,34 +18,10 @@ export function ReactionBar({
   onToggleReaction,
   alignRight = false,
 }: ReactionBarProps) {
-  const groups = useMemo<MessageReactionGroup[]>(() => {
-    const map = new Map<string, MessageReactionGroup>();
-
-    for (const item of reactions) {
-      let group = map.get(item.emoji);
-      if (!group) {
-        group = {
-          emoji: item.emoji,
-          count: 0,
-          userHasReacted: false,
-          reactors: [],
-        };
-        map.set(item.emoji, group);
-      }
-
-      group.count += 1;
-      if (item.user_id === currentUserId) {
-        group.userHasReacted = true;
-      }
-      group.reactors.push({
-        userId: item.user_id,
-        username: item.user?.username ?? null,
-        displayName: item.user?.display_name ?? null,
-      });
-    }
-
-    return Array.from(map.values());
-  }, [reactions, currentUserId]);
+  const groups = useMemo<MessageReactionGroup[]>(
+    () => groupReactions(reactions, currentUserId),
+    [reactions, currentUserId]
+  );
 
   if (groups.length === 0) return null;
 
@@ -77,7 +54,7 @@ export function ReactionBar({
             className={cn(
               "inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium transition-colors",
               group.userHasReacted
-                ? "border-primary/50 bg-primary/15 text-primary"
+                ? "border-[var(--chat-accent)]/50 bg-[var(--chat-accent-soft)] text-[var(--chat-accent)]"
                 : "border-border bg-background text-muted-foreground hover:bg-muted hover:text-foreground"
             )}
           >

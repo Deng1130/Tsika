@@ -1,5 +1,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import {
+  DEFAULT_CONVERSATION_THEME,
+  normalizeConversationTheme,
+} from "@/lib/themes";
+import {
   createGroupSchema,
   updateGroupSchema,
 } from "@/lib/validations/conversation.schema";
@@ -9,6 +13,7 @@ import type {
   ConversationMemberWithProfile,
   ConversationRole,
   ConversationSummary,
+  ConversationTheme,
 } from "@/types/chat";
 import type { Database } from "@/types/database";
 import type { PublicProfile } from "@/types/profile";
@@ -69,10 +74,11 @@ export async function listUserConversations(
   supabase: TypedSupabaseClient,
   userId: string
 ): Promise<ConversationSummary[]> {
-  const { data, error } = await supabase
-    .from("conversations")
-    .select(
-      `
+  const [conversationsRes, preferencesRes] = await Promise.all([
+    supabase
+      .from("conversations")
+      .select(
+        `
       id,
       type,
       name,
@@ -96,14 +102,29 @@ export async function listUserConversations(
         )
       )
     `
-    )
-    .order("last_message_at", { ascending: false });
+      )
+      .order("last_message_at", { ascending: false }),
+    supabase
+      .from("conversation_preferences")
+      .select("conversation_id, theme")
+      .eq("user_id", userId),
+  ]);
 
-  if (error) {
-    throw new Error(error.message);
+  if (conversationsRes.error) {
+    throw new Error(conversationsRes.error.message);
   }
 
-  const rows = (data ?? []) as unknown as RawConversationQueryRow[];
+  const themeMap = new Map<string, ConversationTheme>();
+  if (!preferencesRes.error && preferencesRes.data) {
+    for (const pref of preferencesRes.data) {
+      themeMap.set(
+        pref.conversation_id,
+        normalizeConversationTheme(pref.theme)
+      );
+    }
+  }
+
+  const rows = (conversationsRes.data ?? []) as unknown as RawConversationQueryRow[];
 
   return rows.map((row) => {
     const members = row.conversation_members ?? [];
@@ -126,6 +147,7 @@ export async function listUserConversations(
       my_last_read_at: myMember?.last_read_at ?? row.created_at,
       other_member: otherMember,
       member_count: members.length,
+      theme: themeMap.get(row.id) ?? DEFAULT_CONVERSATION_THEME,
     };
   });
 }
@@ -139,10 +161,11 @@ export async function getConversationDetails(
   conversationId: string,
   userId: string
 ): Promise<ConversationDetails | null> {
-  const { data, error } = await supabase
-    .from("conversations")
-    .select(
-      `
+  const [conversationRes, preferenceRes] = await Promise.all([
+    supabase
+      .from("conversations")
+      .select(
+        `
       id,
       type,
       name,
@@ -166,19 +189,26 @@ export async function getConversationDetails(
         )
       )
     `
-    )
-    .eq("id", conversationId)
-    .maybeSingle();
+      )
+      .eq("id", conversationId)
+      .maybeSingle(),
+    supabase
+      .from("conversation_preferences")
+      .select("theme")
+      .eq("conversation_id", conversationId)
+      .eq("user_id", userId)
+      .maybeSingle(),
+  ]);
 
-  if (error) {
-    throw new Error(error.message);
+  if (conversationRes.error) {
+    throw new Error(conversationRes.error.message);
   }
 
-  if (!data) {
+  if (!conversationRes.data) {
     return null;
   }
 
-  const row = data as unknown as RawConversationQueryRow;
+  const row = conversationRes.data as unknown as RawConversationQueryRow;
   const members = (row.conversation_members ?? [])
     .map(normalizeMember)
     .sort((a, b) => {
@@ -192,6 +222,11 @@ export async function getConversationDetails(
     return null;
   }
 
+  const theme =
+    !preferenceRes.error && preferenceRes.data
+      ? normalizeConversationTheme(preferenceRes.data.theme)
+      : DEFAULT_CONVERSATION_THEME;
+
   return {
     id: row.id,
     type: row.type,
@@ -203,6 +238,7 @@ export async function getConversationDetails(
     updated_at: row.updated_at,
     my_role: myMember.role,
     members,
+    theme,
   };
 }
 
@@ -447,4 +483,33 @@ export async function markConversationRead(
   if (error) {
     throw new Error(error.message);
   }
+}
+
+/**
+ * Upserts the authenticated user's personal accent theme for a conversation.
+ */
+export async function upsertConversationTheme(
+  supabase: TypedSupabaseClient,
+  conversationId: string,
+  userId: string,
+  theme: ConversationTheme
+): Promise<ConversationTheme> {
+  const normalized = normalizeConversationTheme(theme);
+
+  const { error } = await supabase.from("conversation_preferences").upsert(
+    {
+      conversation_id: conversationId,
+      user_id: userId,
+      theme: normalized,
+    },
+    {
+      onConflict: "conversation_id,user_id",
+    }
+  );
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return normalized;
 }

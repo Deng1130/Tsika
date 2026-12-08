@@ -54,8 +54,8 @@ export function ReplyPreview({
       className={cn(
         "mb-1.5 flex w-full flex-col rounded-lg border-l-2 px-2.5 py-1.5 text-left text-xs transition-colors",
         isOwnMessage
-          ? "border-primary-foreground/60 bg-primary-foreground/10 text-primary-foreground/90 hover:bg-primary-foreground/15"
-          : "border-primary/60 bg-background/70 text-foreground/85 hover:bg-background"
+          ? "border-white/60 bg-white/15 text-[var(--chat-bubble-own-text)]/95 hover:bg-white/20"
+          : "border-[var(--chat-accent)]/70 bg-background/80 text-foreground/90 hover:bg-background"
       )}
     >
       <span className="truncate font-semibold">{senderLabel}</span>

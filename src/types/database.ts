@@ -225,6 +225,42 @@ export interface Database {
           },
         ];
       };
+      conversation_preferences: {
+        Row: {
+          conversation_id: string;
+          user_id: string;
+          theme: "blue" | "purple" | "pink" | "green" | "orange" | "red";
+          updated_at: string;
+        };
+        Insert: {
+          conversation_id: string;
+          user_id: string;
+          theme?: "blue" | "purple" | "pink" | "green" | "orange" | "red";
+          updated_at?: string;
+        };
+        Update: {
+          conversation_id?: string;
+          user_id?: string;
+          theme?: "blue" | "purple" | "pink" | "green" | "orange" | "red";
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "conversation_preferences_conversation_id_fkey";
+            columns: ["conversation_id"];
+            isOneToOne: false;
+            referencedRelation: "conversations";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "conversation_preferences_user_id_fkey";
+            columns: ["user_id"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: Record<string, never>;
     Functions: {
