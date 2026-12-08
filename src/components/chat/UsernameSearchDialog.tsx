@@ -28,47 +28,47 @@ export function UsernameSearchDialog({
 }: UsernameSearchDialogProps) {
   const [query, setQuery] = useState("");
   const debouncedQuery = useDebounce(query, 300);
-  const [results, setResults] = useState<PublicProfile[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [searchState, setSearchState] = useState<{
+    query: string;
+    results: PublicProfile[];
+    error: string | null;
+  }>({ query: "", results: [], error: null });
+
+  const cleanedDebounced = debouncedQuery.trim().replace(/^@+/, "");
+  const isSearchActive = cleanedDebounced.length >= 2;
+  const loading = isSearchActive && searchState.query !== cleanedDebounced;
+  const results = isSearchActive && searchState.query === cleanedDebounced ? searchState.results : [];
+  const error = isSearchActive && searchState.query === cleanedDebounced ? searchState.error : null;
 
   useEffect(() => {
-    const cleaned = debouncedQuery.trim().replace(/^@+/, "");
-    if (cleaned.length < 2) {
-      setResults([]);
-      setError(null);
-      setLoading(false);
+    if (!isSearchActive) {
       return;
     }
 
     let cancelled = false;
-    setLoading(true);
-    setError(null);
 
     const supabase = createClient();
-    searchUsersByUsername(supabase, cleaned)
+    searchUsersByUsername(supabase, cleanedDebounced)
       .then((rows) => {
         if (!cancelled) {
-          setResults(rows);
+          setSearchState({ query: cleanedDebounced, results: rows, error: null });
         }
       })
       .catch((err) => {
         if (!cancelled) {
-          setError(
-            err instanceof Error ? err.message : "Failed to search users."
-          );
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setLoading(false);
+          setSearchState({
+            query: cleanedDebounced,
+            results: [],
+            error:
+              err instanceof Error ? err.message : "Failed to search users.",
+          });
         }
       });
 
     return () => {
       cancelled = true;
     };
-  }, [debouncedQuery]);
+  }, [cleanedDebounced, isSearchActive]);
 
   const cleanedQuery = query.trim().replace(/^@+/, "");
 

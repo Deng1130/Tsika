@@ -6,6 +6,34 @@ All notable changes, database migrations, architectural decisions, and phase com
 
 ---
 
+## [Phase 08] — Testing, Security Audit & Final Documentation (2026-12-08)
+
+### Added
+- **Testing Infrastructure**:
+  - Installed `vitest` (`^3.2.7`) and `@playwright/test` (`1.65.2`) in `package.json` with `test`, `test:watch`, and `test:e2e` scripts.
+  - Added `vitest.config.ts` (`@/*` alias) and `playwright.config.ts` (`desktop-chromium` `1280x800` and `mobile-chromium` `390x844` using `channel: "chrome"`).
+- **Unit & Integration Tests (`tests/unit/`)**:
+  - `tests/unit/auth-and-profile.test.ts`: `loginSchema`, `signupSchema`, `forgotPasswordSchema`, `resetPasswordSchema`, `usernameSchema` (`@` stripping, 3–24 chars, `[a-zA-Z0-9_]`), `avatarFileSchema` (5 MiB limit & MIME), and `searchUsersByUsername` query sanitization.
+  - `tests/unit/message-validation.test.ts`: `messageContentSchema`, `sendMessageSchema` (reply UUIDs), `sendMediaMessageSchema` (15 MB boundary), `toggleReactionSchema`, and `createGroupSchema` / `updateGroupSchema`.
+  - `tests/unit/media-validation.test.ts`: exact `15,728,640` bytes (`15 MiB`) boundary pass/fail, `0` byte rejection, and image/video MIME whitelist checks.
+  - `tests/unit/reactions-and-themes.test.ts`: `groupReactions` aggregation, `toggleReaction` insert/delete service logic, and all 6 Light/Dark conversation theme palettes + normalization.
+- **Playwright E2E Specs (`tests/e2e/`)**:
+  - `tests/e2e/public-and-auth-guards.spec.ts`: landing page rendering & zero horizontal overflow, Light/Dark mode toggle & reload persistence, `/chat` & `/onboarding/username` unauthenticated redirects to `/login`, and `/login` & `/signup` Google OAuth/form rendering across desktop (`1280x800`) and mobile (`390x844`).
+  - `tests/e2e/authenticated-chat.spec.ts`: credential-gated authenticated flow (login, `@username` search, 1:1/group navigation, mobile Back button, messaging) controlled via `.env.test.local` (`TEST_USER_A_EMAIL`, `TEST_USER_A_PASSWORD`).
+- **Modular Helper & Lint Fixes**:
+  - Extracted `groupReactions` from `src/components/chat/ReactionBar.tsx` into `src/lib/reactions.ts` for shared UI + unit test coverage.
+  - Fixed `react-hooks/set-state-in-effect` ESLint errors in `src/components/auth/UsernameInputField.tsx` and `src/components/chat/UsernameSearchDialog.tsx` by deriving synchronous states from debounced values.
+
+### Verified
+- `npm run typecheck` -> passed (0 errors).
+- `npm run lint` -> passed (0 errors).
+- `npm test` -> passed (4 files, 20 tests).
+- `npm run test:e2e` -> 8 passed (4 desktop + 4 mobile), 2 skipped (credential-gated `authenticated-chat.spec.ts` awaiting `.env.test.local`).
+- `npm run build` -> passed (Next.js 16.5.0 Turbopack production build) and `.next/static/` scan confirmed zero `service_role` / secret references.
+- Security & RLS code/migration audit confirmed RLS enabled on all 6 tables (`profiles`, `conversations`, `conversation_members`, `messages`, `message_reactions`, `conversation_preferences`), `validate_message_reply_same_conversation()` trigger, `protect_immutable_columns()` trigger, private `conversation-media` bucket (`public = false`, 15 MiB limit), and zero email exposure in `profiles`.
+
+---
+
 ## [Phase 07] — Conversation Themes, Light/Dark Mode & UI Refinement (2026-12-08)
 
 ### Added

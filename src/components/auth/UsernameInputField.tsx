@@ -29,55 +29,86 @@ export function UsernameInputField({
   onAvailabilityChange,
 }: UsernameInputFieldProps) {
   const debouncedValue = useDebounce(value, 300);
-  const [status, setStatus] = useState<
-    "idle" | "checking" | "available" | "taken" | "invalid" | "current"
-  >("idle");
+  const [lookupResult, setLookupResult] = useState<{
+    username: string;
+    status: "available" | "taken" | "idle";
+  } | null>(null);
+
+  const trimmedDebounced = debouncedValue.trim().replace(/^@+/, "");
+  const parsedDebounced = trimmedDebounced
+    ? usernameSchema.safeParse(trimmedDebounced)
+    : null;
+  const isCurrentUsername = Boolean(
+    parsedDebounced?.success &&
+      currentUsername &&
+      parsedDebounced.data.toLowerCase() === currentUsername.toLowerCase()
+  );
+  const targetUsername =
+    parsedDebounced?.success && !isCurrentUsername
+      ? parsedDebounced.data
+      : null;
+
+  const status:
+    | "idle"
+    | "checking"
+    | "available"
+    | "taken"
+    | "invalid"
+    | "current" = !trimmedDebounced
+    ? "idle"
+    : !parsedDebounced?.success
+      ? "invalid"
+      : isCurrentUsername
+        ? "current"
+        : lookupResult?.username === targetUsername
+          ? lookupResult.status
+          : "checking";
 
   useEffect(() => {
-    const trimmed = debouncedValue.trim().replace(/^@+/, "");
-
-    if (!trimmed) {
-      setStatus("idle");
+    if (!trimmedDebounced) {
       onAvailabilityChange?.(null);
       return;
     }
 
-    const parsed = usernameSchema.safeParse(trimmed);
-    if (!parsed.success) {
-      setStatus("invalid");
+    if (!parsedDebounced?.success) {
       onAvailabilityChange?.(false);
       return;
     }
 
-    if (
-      currentUsername &&
-      parsed.data.toLowerCase() === currentUsername.toLowerCase()
-    ) {
-      setStatus("current");
+    if (isCurrentUsername) {
       onAvailabilityChange?.(true);
       return;
     }
 
+    const usernameToCheck = parsedDebounced.data;
     let cancelled = false;
-    setStatus("checking");
 
     const supabase = createClient();
-    checkUsernameAvailable(supabase, parsed.data)
+    checkUsernameAvailable(supabase, usernameToCheck)
       .then((available) => {
         if (cancelled) return;
-        setStatus(available ? "available" : "taken");
+        setLookupResult({
+          username: usernameToCheck,
+          status: available ? "available" : "taken",
+        });
         onAvailabilityChange?.(available);
       })
       .catch(() => {
         if (cancelled) return;
-        setStatus("idle");
+        setLookupResult({ username: usernameToCheck, status: "idle" });
         onAvailabilityChange?.(null);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [debouncedValue, currentUsername, onAvailabilityChange]);
+  }, [
+    trimmedDebounced,
+    parsedDebounced?.success,
+    parsedDebounced?.data,
+    isCurrentUsername,
+    onAvailabilityChange,
+  ]);
 
   return (
     <div className="space-y-1.5">

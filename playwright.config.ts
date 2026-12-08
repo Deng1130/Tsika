@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? "http://127.0.0.1:3000";
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL ?? "http://localhost:3000";
 
 export default defineConfig({
   testDir: "./tests/e2e",
@@ -19,6 +19,7 @@ export default defineConfig({
       name: "desktop-chromium",
       use: {
         ...devices["Desktop Chrome"],
+        channel: "chrome",
         viewport: { width: 1280, height: 800 },
       },
     },
@@ -26,6 +27,7 @@ export default defineConfig({
       name: "mobile-chromium",
       use: {
         ...devices["Pixel 7"],
+        channel: "chrome",
         viewport: { width: 390, height: 844 },
       },
     },
@@ -34,7 +36,7 @@ export default defineConfig({
     ? undefined
     : {
         command: "npm run dev -- --port 3000",
-        url: "http://127.0.0.1:3000",
+        url: "http://localhost:3000",
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,
       },

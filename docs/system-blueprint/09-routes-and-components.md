@@ -71,7 +71,11 @@ Pages remain thin: they verify auth/params (Server Component) or compose feature
   - `conversation.service.ts`: list user conversations with last message & theme, `createPrivateConversation`, `createGroupConversation`, update group info, manage members/roles, `upsertConversationTheme`, `markConversationRead`.
   - `message.service.ts`: paginated `fetchMessages`, `sendMessage`, `softDeleteMessage`, `toggleReaction`.
   - `media.service.ts`: upload chat media with XHR progress, upload avatars, `getSignedMediaUrls`.
-- **`src/lib/validations/`**:
+- **`src/lib/` & `src/lib/validations/`**:
+  - `reactions.ts` (`groupReactions` aggregator), `themes.ts` (6 Light/Dark accent palettes & normalizers), `env.ts`.
   - `auth.schema.ts`, `profile.schema.ts`, `conversation.schema.ts`, `message.schema.ts`, `media.schema.ts`.
+- **`tests/`**:
+  - `tests/unit/` (`vitest`): `auth-and-profile.test.ts`, `message-validation.test.ts`, `media-validation.test.ts`, `reactions-and-themes.test.ts`.
+  - `tests/e2e/` (`@playwright/test`): `public-and-auth-guards.spec.ts`, `authenticated-chat.spec.ts`.
 - **`src/types/`**:
   - `database.ts` (Supabase generated/typed schema) and `chat.ts` (hydrated UI models like `MessageWithRelations`, `ConversationSummary`, `ConversationTheme`).

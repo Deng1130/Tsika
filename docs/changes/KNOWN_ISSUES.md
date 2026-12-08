@@ -29,4 +29,4 @@ This file tracks unresolved bugs, known technical constraints, and deliberate pl
 ---
 
 ## Open Application Bugs
-*None yet — Phase 02 infrastructure shell builds cleanly (`typecheck`, `lint`, `build`); browser visual check pending local `npm run dev` verification.*
+*None — `npm run typecheck`, `npm run lint`, `npm run build`, `npm test` (20/20 Vitest unit tests), and `npm run test:e2e` (8/8 public/auth-guard Playwright tests across desktop & mobile) all pass. Authenticated E2E tests in `tests/e2e/authenticated-chat.spec.ts` skip automatically until `TEST_USER_A_EMAIL` and `TEST_USER_A_PASSWORD` are configured in `.env.test.local`, and `playwright.config.ts` uses local Google Chrome (`channel: "chrome"`).*

@@ -53,6 +53,7 @@ describe("reaction aggregation & toggle logic", () => {
         user_id: USER_B,
         emoji: "❤️",
         created_at: "2026-12-08T00:00:02Z",
+        user: null,
       },
     ];
 
