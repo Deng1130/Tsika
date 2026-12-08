@@ -123,7 +123,7 @@ npm install
 
 ### Step 3 — Add the provided `.env.local` file
 
-Place the `.env.local` file you received in the **project root** (the same folder as `package.json`). It should define the three public environment variables listed in [`.env.example`](./.env.example):
+Place the `.env.local` file in the **project root** (the same folder as `package.json`). It should define the three public environment variables listed in [`.env.example`](./.env.example):
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=<shared-supabase-project-url>
